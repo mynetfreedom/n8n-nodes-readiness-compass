@@ -1,0 +1,204 @@
+{
+  "name": "Alert Slack on Readiness Compass Critical Change Risks with Live RCS Scores",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Readiness Compass: Critical Change Risk & Readiness Alerts\n\nAutomatically notifies your change management Slack channel whenever **Readiness Compass** flags a **Critical RAID item** (`raid.critical_created`) or **Red-Flag Change Impact** (`impact.red_flagged`), enriched with the project's latest suppression-safe (`n >= 5`) **Wave 1–3 Readiness Compass Scores (RCS)**.\n\n### Prerequisites\n1. A **Readiness Compass** Business or Enterprise workspace (`https://app.readinesscompass.com`).\n2. A scoped API key (`rcs_live_...`) created in **Workspace → MCP and API** with `read:results` scope.\n3. A Slack workspace connected in n8n.\n\n### Setup (3 steps)\n1. Copy the **Production Webhook URL** from the `Readiness Compass Webhook` node and register it in **Readiness Compass → Workspace → MCP and API → Webhooks** (subscribe to `impact.red_flagged` and `raid.critical_created`).\n2. Open `Fetch Latest Wave RCS` and attach an **HTTP Bearer Auth** credential using your `rcs_live_...` API key.\n3. Open `Post Alert to Slack` and choose your target channel (e.g. `#change-management`).",
+        "height": 420,
+        "width": 440,
+        "color": 5
+      },
+      "id": "sticky-overview",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-280, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Receive & Filter Events\nReceives signed `POST` webhooks from Readiness Compass, normalizes the event payload, and passes Critical RAID items and Red-Flag Change Impacts forward.",
+        "height": 120,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-step1",
+      "name": "Step 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, -140]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Enrich with RCS & Notify\nFetches the project's latest suppression-safe Wave 1–3 Core, Stage, and Overall RCS scores from `/api/v1/projects/{projectId}/results`, then posts an executive alert to Slack.",
+        "height": 120,
+        "width": 500,
+        "color": 6
+      },
+      "id": "sticky-step2",
+      "name": "Step 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [800, -140]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "readiness-compass-alerts",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Readiness Compass Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 80],
+      "webhookId": "readiness-compass-alerts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body ?? $input.first().json;\nconst event = String(payload.event ?? '');\nconst data = payload.data ?? {};\n\nconst isUrgent =\n  event === 'raid.critical_created' ||\n  event === 'impact.red_flagged';\n\nreturn [\n  {\n    json: {\n      event,\n      isUrgent,\n      workspaceId: payload.workspaceId ?? '',\n      projectId: data.projectId ?? '',\n      projectName: data.projectName ?? 'Transformation Project',\n      title: data.title ?? data.description ?? 'Untitled item',\n      severity: data.priority ?? data.severity ?? 'Critical',\n      owner: data.owner ?? 'Unassigned',\n      mitigation: data.mitigation ?? 'Not yet specified',\n      expectedOutcome: data.expectedOutcome ?? '',\n      timestamp: payload.timestamp ?? new Date().toISOString(),\n    },\n  },\n];"
+      },
+      "id": "normalize-event",
+      "name": "Normalize Event Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "urgent-check",
+              "leftValue": "={{ $json.isUrgent }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "project-id-check",
+              "leftValue": "={{ $json.projectId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-urgent",
+      "name": "Filter Critical & Red-Flag Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 80]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://app.readinesscompass.com/api/v1/projects/{{ $json.projectId }}/results",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "fetch-rcs-results",
+      "name": "Fetch Latest Wave RCS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 60]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "name"
+        },
+        "text": "=:rotating_light: *Readiness Compass Alert* — `{{ $('Normalize Event Payload').item.json.event }}`\n*Project:* {{ $('Normalize Event Payload').item.json.projectName }}\n*Item:* {{ $('Normalize Event Payload').item.json.title }}\n*Severity / Priority:* {{ $('Normalize Event Payload').item.json.severity }} | *Owner:* {{ $('Normalize Event Payload').item.json.owner }}\n*Mitigation:* {{ $('Normalize Event Payload').item.json.mitigation }}\n*Latest Overall RCS:* {{ $json.waves?.[0]?.overallRcs ?? 'Pending (n < 5)' }} (Core: {{ $json.waves?.[0]?.coreRcs ?? '—' }}, Stage: {{ $json.waves?.[0]?.stageRcs ?? '—' }})\n<https://app.readinesscompass.com/projects/{{ $('Normalize Event Payload').item.json.projectId }}/overview|Open Project Command Center>",
+        "otherOptions": {}
+      },
+      "id": "notify-slack",
+      "name": "Post Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [1160, 60]
+    }
+  ],
+  "connections": {
+    "Readiness Compass Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Event Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Event Payload": {
+      "main": [
+        [
+          {
+            "node": "Filter Critical & Red-Flag Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Critical & Red-Flag Events": {
+      "main": [
+        [
+          {
+            "node": "Fetch Latest Wave RCS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch Latest Wave RCS": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Change Management"
+    },
+    {
+      "name": "Readiness Compass"
+    },
+    {
+      "name": "Slack"
+    }
+  ]
+}
