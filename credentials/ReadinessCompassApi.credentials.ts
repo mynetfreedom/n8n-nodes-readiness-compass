@@ -3,11 +3,16 @@ import type {
   ICredentialTestRequest,
   ICredentialType,
   INodeProperties,
+  Icon,
 } from "n8n-workflow";
 
 export class ReadinessCompassApi implements ICredentialType {
   name = "readinessCompassApi";
   displayName = "Readiness Compass API";
+  icon: Icon = {
+    light: "file:readiness-compass.svg",
+    dark: "file:readiness-compass.svg",
+  };
   documentationUrl = "https://readinesscompass.com/mcp-connector/";
 
   properties: INodeProperties[] = [

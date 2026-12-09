@@ -1,25 +1,30 @@
-import type {
-  IExecuteFunctions,
-  INodeExecutionData,
-  INodeType,
-  INodeTypeDescription,
-  IHttpRequestMethods,
-  IDataObject,
+import {
+  NodeConnectionTypes,
+  type IExecuteFunctions,
+  type INodeExecutionData,
+  type INodeType,
+  type INodeTypeDescription,
+  type IHttpRequestMethods,
+  type IDataObject,
 } from "n8n-workflow";
 
 export class ReadinessCompass implements INodeType {
   description: INodeTypeDescription = {
     displayName: "Readiness Compass",
     name: "readinessCompass",
-    icon: "file:readiness-compass.svg",
+    icon: {
+      light: "file:readiness-compass.svg",
+      dark: "file:readiness-compass.svg",
+    },
     group: ["transform"],
     version: 1,
+    usableAsTool: true,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
     description:
       "Query three-wave RCS readiness scores, manage RAID/Impact/Stakeholder/5 Why registers, and run AI insights in Readiness Compass.",
     defaults: { name: "Readiness Compass" },
-    inputs: ["main"],
-    outputs: ["main"],
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [{ name: "readinessCompassApi", required: true }],
     properties: [
       {
@@ -35,7 +40,6 @@ export class ReadinessCompass implements INodeType {
           { name: "AI Intelligence", value: "ai" },
         ],
       },
-      // Project operations
       {
         displayName: "Operation",
         name: "operation",
@@ -44,11 +48,10 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["project"] } },
         default: "list",
         options: [
-          { name: "List Projects", value: "list", action: "List workspace projects" },
+          { name: "List", value: "list", action: "List workspace projects" },
           { name: "Get Command Center Overview", value: "overview", action: "Get project overview" },
         ],
       },
-      // Results operations
       {
         displayName: "Operation",
         name: "operation",
@@ -60,7 +63,6 @@ export class ReadinessCompass implements INodeType {
           { name: "Get Wave Results", value: "getWaveResults", action: "Get suppression-safe wave results" },
         ],
       },
-      // Toolkit operations
       {
         displayName: "Operation",
         name: "operation",
@@ -76,7 +78,6 @@ export class ReadinessCompass implements INodeType {
           { name: "Add 5 Why Analysis", value: "addFiveWhy", action: "Log a 5 Why root cause analysis" },
         ],
       },
-      // AI operations
       {
         displayName: "Operation",
         name: "operation",
@@ -89,7 +90,6 @@ export class ReadinessCompass implements INodeType {
           { name: "Run Executive AI Insights", value: "runInsights", action: "Generate persisted Project AI Insights" },
         ],
       },
-      // Shared projectId
       {
         displayName: "Project ID",
         name: "projectId",
@@ -101,11 +101,11 @@ export class ReadinessCompass implements INodeType {
           hide: { resource: ["project"], operation: ["list"] },
         },
       },
-      // Wave selector
       {
         displayName: "Wave",
         name: "wave",
         type: "options",
+        required: true,
         default: 0,
         displayOptions: { show: { resource: ["results"], operation: ["getWaveResults"] } },
         options: [
@@ -115,11 +115,11 @@ export class ReadinessCompass implements INodeType {
           { name: "Wave 3 (Operational Readiness)", value: 3 },
         ],
       },
-      // Toolkit module selector for GET
       {
         displayName: "Toolkit Module",
         name: "tool",
         type: "options",
+        required: true,
         default: "impacts",
         displayOptions: { show: { resource: ["toolkit"], operation: ["getTool"] } },
         options: [
@@ -131,7 +131,6 @@ export class ReadinessCompass implements INodeType {
           { name: "Fishbone (Ishikawa)", value: "fishbone" },
         ],
       },
-      // Add RAID fields
       {
         displayName: "Title",
         name: "raidTitle",
@@ -144,6 +143,7 @@ export class ReadinessCompass implements INodeType {
         displayName: "Type",
         name: "raidType",
         type: "options",
+        required: true,
         default: "Risk",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addRaid"] } },
         options: [
@@ -157,6 +157,7 @@ export class ReadinessCompass implements INodeType {
         displayName: "Priority",
         name: "raidPriority",
         type: "options",
+        required: true,
         default: "High",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addRaid"] } },
         options: [
@@ -184,7 +185,6 @@ export class ReadinessCompass implements INodeType {
           { displayName: "Impact (1-5)", name: "impact", type: "number", default: 4 },
         ],
       },
-      // Add Change Impact fields
       {
         displayName: "Impact Description",
         name: "impactDescription",
@@ -197,6 +197,7 @@ export class ReadinessCompass implements INodeType {
         displayName: "Severity",
         name: "impactSeverity",
         type: "options",
+        required: true,
         default: "Major",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addImpact"] } },
         options: [
@@ -223,7 +224,6 @@ export class ReadinessCompass implements INodeType {
           { displayName: "Red Flag", name: "redFlag", type: "boolean", default: false },
         ],
       },
-      // Upsert Stakeholder fields
       {
         displayName: "Stakeholder Group Name",
         name: "stakeholderName",
@@ -262,7 +262,6 @@ export class ReadinessCompass implements INodeType {
           { displayName: "Owner", name: "owner", type: "string", default: "" },
         ],
       },
-      // Add 5 Why fields
       {
         displayName: "Problem Statement",
         name: "fiveWhyProblem",
@@ -281,17 +280,24 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["toolkit"], operation: ["addFiveWhy"] } },
       },
       {
-        displayName: "Root Cause",
-        name: "fiveWhyRootCause",
-        type: "string",
-        default: "",
+        displayName: "Additional Fields",
+        name: "fiveWhyAdditional",
+        type: "collection",
+        placeholder: "Add Field",
+        default: {},
         displayOptions: { show: { resource: ["toolkit"], operation: ["addFiveWhy"] } },
+        options: [
+          { displayName: "Root Cause", name: "rootCause", type: "string", default: "" },
+          { displayName: "Owner", name: "owner", type: "string", default: "" },
+          { displayName: "Function", name: "functionName", type: "string", default: "" },
+          { displayName: "Country", name: "country", type: "string", default: "" },
+        ],
       },
-      // Ask RCS fields
       {
         displayName: "Wave",
         name: "askWave",
         type: "options",
+        required: true,
         default: 1,
         displayOptions: { show: { resource: ["ai"], operation: ["askRcs"] } },
         options: [
@@ -378,10 +384,11 @@ export class ReadinessCompass implements INodeType {
             .split("\n")
             .map((line) => line.trim())
             .filter(Boolean);
+          const extra = this.getNodeParameter("fiveWhyAdditional", i) as IDataObject;
           body = {
             problemStatement: this.getNodeParameter("fiveWhyProblem", i),
             whys,
-            rootCause: this.getNodeParameter("fiveWhyRootCause", i) || undefined,
+            ...extra,
           };
         }
       } else if (resource === "ai") {

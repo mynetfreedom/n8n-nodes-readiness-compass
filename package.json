@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-readiness-compass",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official n8n community node for Readiness Compass: query three-wave RCS readiness scores, manage RAID/Impact/Stakeholder/5 Why registers, run AI insights, and trigger on signed webhooks.",
   "keywords": [
     "n8n-community-node-package",
@@ -22,7 +22,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "build": "tsc && cp nodes/ReadinessCompass/readiness-compass.svg dist/nodes/ReadinessCompass/readiness-compass.svg",
+    "build": "tsc && cp nodes/ReadinessCompass/readiness-compass.svg dist/nodes/ReadinessCompass/readiness-compass.svg && cp nodes/ReadinessCompass/readiness-compass.svg dist/credentials/readiness-compass.svg",
     "prepublishOnly": "npm run build",
     "dev": "tsc --watch",
     "lint": "tsc --noEmit"
