@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-readiness-compass",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Official n8n community node for Readiness Compass: query three-wave RCS readiness scores, manage RAID/Impact/Stakeholder/5 Why registers, run AI insights, and trigger on signed webhooks.",
   "keywords": [
     "n8n-community-node-package",

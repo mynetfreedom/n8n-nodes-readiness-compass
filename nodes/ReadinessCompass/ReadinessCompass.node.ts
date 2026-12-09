@@ -98,7 +98,7 @@ export class ReadinessCompass implements INodeType {
         default: "",
         description: "Transformation project UUID (from List Projects)",
         displayOptions: {
-          hide: { resource: ["project"], operation: ["list"] },
+          hide: { operation: ["list"] },
         },
       },
       {
