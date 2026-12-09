@@ -1,0 +1,17 @@
+name: Scan n8n Community Package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/scan.yml"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run @n8n/scan-community-package@beta
+        run: npx --yes @n8n/scan-community-package@beta n8n-nodes-readiness-compass
