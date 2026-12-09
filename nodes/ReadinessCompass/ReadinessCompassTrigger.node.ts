@@ -85,7 +85,7 @@ export class ReadinessCompassTrigger implements INodeType {
             default: "",
             placeholder: "whsec_...",
             description:
-              "Copy the signing secret shown when creating the webhook in Readiness Compass → Workspace → MCP and API to verify X-RCS-Signature.",
+              "Copy the signing secret shown when creating the webhook in Readiness Compass → Workspace → MCP and API to verify X-RCS-Signature",
           },
         ],
       },

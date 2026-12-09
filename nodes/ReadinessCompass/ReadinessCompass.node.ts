@@ -60,7 +60,7 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["results"] } },
         default: "getWaveResults",
         options: [
-          { name: "Get Wave Results", value: "getWaveResults", action: "Get suppression-safe wave results" },
+          { name: "Get Wave Results", value: "getWaveResults", action: "Get wave readiness results" },
         ],
       },
       {
@@ -86,7 +86,7 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["ai"] } },
         default: "askRcs",
         options: [
-          { name: "Ask RCS", value: "askRcs", action: "Ask a natural-language question about a wave" },
+          { name: "Ask RCS", value: "askRcs", action: "Ask a question about a wave" },
           { name: "Run Executive AI Insights", value: "runInsights", action: "Generate persisted project ai insights" },
         ],
       },
