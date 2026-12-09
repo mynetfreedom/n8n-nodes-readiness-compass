@@ -34,10 +34,10 @@ export class ReadinessCompass implements INodeType {
         noDataExpression: true,
         default: "project",
         options: [
+          { name: "AI Intelligence", value: "ai" },
           { name: "Project", value: "project" },
           { name: "Results (RCS Waves)", value: "results" },
           { name: "Toolkit", value: "toolkit" },
-          { name: "AI Intelligence", value: "ai" },
         ],
       },
       {
@@ -48,8 +48,8 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["project"] } },
         default: "list",
         options: [
-          { name: "List", value: "list", action: "List workspace projects" },
           { name: "Get Command Center Overview", value: "overview", action: "Get project overview" },
+          { name: "List", value: "list", action: "List workspace projects" },
         ],
       },
       {
@@ -71,11 +71,11 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["toolkit"] } },
         default: "getTool",
         options: [
-          { name: "Get Toolkit Data", value: "getTool", action: "Get toolkit module entries" },
-          { name: "Add RAID Item", value: "addRaid", action: "Add a RAID log item" },
+          { name: "Add 5 Why Analysis", value: "addFiveWhy", action: "Log a 5 why root cause analysis" },
           { name: "Add Change Impact", value: "addImpact", action: "Add a change impact entry" },
+          { name: "Add RAID Item", value: "addRaid", action: "Add a raid log item" },
+          { name: "Get Toolkit Data", value: "getTool", action: "Get toolkit module entries" },
           { name: "Upsert Stakeholder Group", value: "upsertStakeholder", action: "Add or update a stakeholder group" },
-          { name: "Add 5 Why Analysis", value: "addFiveWhy", action: "Log a 5 Why root cause analysis" },
         ],
       },
       {
@@ -87,7 +87,7 @@ export class ReadinessCompass implements INodeType {
         default: "askRcs",
         options: [
           { name: "Ask RCS", value: "askRcs", action: "Ask a natural-language question about a wave" },
-          { name: "Run Executive AI Insights", value: "runInsights", action: "Generate persisted Project AI Insights" },
+          { name: "Run Executive AI Insights", value: "runInsights", action: "Generate persisted project ai insights" },
         ],
       },
       {
@@ -123,12 +123,12 @@ export class ReadinessCompass implements INodeType {
         default: "impacts",
         displayOptions: { show: { resource: ["toolkit"], operation: ["getTool"] } },
         options: [
-          { name: "Complexity Assessment", value: "complexity" },
+          { name: "5 Why Analysis", value: "5why" },
           { name: "Change Impact Register", value: "impacts" },
+          { name: "Complexity Assessment", value: "complexity" },
+          { name: "Fishbone (Ishikawa)", value: "fishbone" },
           { name: "Stakeholder Analysis", value: "stakeholders" },
           { name: "Transformation RAID Log", value: "raid" },
-          { name: "5 Why Analysis", value: "5why" },
-          { name: "Fishbone (Ishikawa)", value: "fishbone" },
         ],
       },
       {
@@ -147,10 +147,10 @@ export class ReadinessCompass implements INodeType {
         default: "Risk",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addRaid"] } },
         options: [
-          { name: "Risk", value: "Risk" },
           { name: "Assumption", value: "Assumption" },
-          { name: "Issue", value: "Issue" },
           { name: "Dependency", value: "Dependency" },
+          { name: "Issue", value: "Issue" },
+          { name: "Risk", value: "Risk" },
         ],
       },
       {
@@ -161,10 +161,10 @@ export class ReadinessCompass implements INodeType {
         default: "High",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addRaid"] } },
         options: [
+          { name: "Critical", value: "Critical" },
+          { name: "High", value: "High" },
           { name: "Low", value: "Low" },
           { name: "Medium", value: "Medium" },
-          { name: "High", value: "High" },
-          { name: "Critical", value: "Critical" },
         ],
       },
       {
@@ -175,14 +175,14 @@ export class ReadinessCompass implements INodeType {
         default: {},
         displayOptions: { show: { resource: ["toolkit"], operation: ["addRaid"] } },
         options: [
+          { displayName: "Country", name: "country", type: "string", default: "" },
           { displayName: "Description", name: "description", type: "string", default: "" },
+          { displayName: "Due Date (YYYY-MM-DD)", name: "dueDate", type: "string", default: "" },
+          { displayName: "Impact (1-5)", name: "impact", type: "number", default: 4 },
+          { displayName: "Likelihood (1-5)", name: "likelihood", type: "number", default: 3 },
+          { displayName: "Mitigation", name: "mitigation", type: "string", default: "" },
           { displayName: "Owner", name: "owner", type: "string", default: "" },
           { displayName: "Workstream", name: "workstream", type: "string", default: "" },
-          { displayName: "Country", name: "country", type: "string", default: "" },
-          { displayName: "Mitigation", name: "mitigation", type: "string", default: "" },
-          { displayName: "Due Date (YYYY-MM-DD)", name: "dueDate", type: "string", default: "" },
-          { displayName: "Likelihood (1-5)", name: "likelihood", type: "number", default: 3 },
-          { displayName: "Impact (1-5)", name: "impact", type: "number", default: 4 },
         ],
       },
       {
@@ -201,10 +201,10 @@ export class ReadinessCompass implements INodeType {
         default: "Major",
         displayOptions: { show: { resource: ["toolkit"], operation: ["addImpact"] } },
         options: [
-          { name: "Minor", value: "Minor" },
-          { name: "Medium", value: "Medium" },
-          { name: "Major", value: "Major" },
           { name: "Critical", value: "Critical" },
+          { name: "Major", value: "Major" },
+          { name: "Medium", value: "Medium" },
+          { name: "Minor", value: "Minor" },
         ],
       },
       {
@@ -215,13 +215,13 @@ export class ReadinessCompass implements INodeType {
         default: {},
         displayOptions: { show: { resource: ["toolkit"], operation: ["addImpact"] } },
         options: [
-          { displayName: "Mitigation Plan", name: "mitigation", type: "string", default: "" },
-          { displayName: "Expected Outcome", name: "expectedOutcome", type: "string", default: "" },
-          { displayName: "Owner", name: "owner", type: "string", default: "" },
-          { displayName: "Workstream", name: "workstream", type: "string", default: "" },
-          { displayName: "Org Unit", name: "orgUnit", type: "string", default: "" },
           { displayName: "Country", name: "country", type: "string", default: "" },
+          { displayName: "Expected Outcome", name: "expectedOutcome", type: "string", default: "" },
+          { displayName: "Mitigation Plan", name: "mitigation", type: "string", default: "" },
+          { displayName: "Org Unit", name: "orgUnit", type: "string", default: "" },
+          { displayName: "Owner", name: "owner", type: "string", default: "" },
           { displayName: "Red Flag", name: "redFlag", type: "boolean", default: false },
+          { displayName: "Workstream", name: "workstream", type: "string", default: "" },
         ],
       },
       {
@@ -240,26 +240,26 @@ export class ReadinessCompass implements INodeType {
         default: {},
         displayOptions: { show: { resource: ["toolkit"], operation: ["upsertStakeholder"] } },
         options: [
-          { displayName: "Role", name: "role", type: "string", default: "" },
-          { displayName: "Function", name: "functionName", type: "string", default: "" },
-          { displayName: "Country", name: "country", type: "string", default: "" },
-          { displayName: "Impact (1-5)", name: "impact", type: "number", default: 3 },
-          { displayName: "Influence (1-5)", name: "influence", type: "number", default: 3 },
-          { displayName: "Group Size", name: "size", type: "number", default: 10 },
           {
             displayName: "Attitude",
             name: "attitude",
             type: "options",
             default: "undecided",
             options: [
-              { name: "Supportive", value: "supportive" },
-              { name: "Undecided", value: "undecided" },
               { name: "Opposed", value: "opposed" },
+              { name: "Supportive", value: "supportive" },
               { name: "Unaware", value: "unaware" },
+              { name: "Undecided", value: "undecided" },
             ],
           },
+          { displayName: "Country", name: "country", type: "string", default: "" },
           { displayName: "Engagement Strategy", name: "engagementStrategy", type: "string", default: "" },
+          { displayName: "Function", name: "functionName", type: "string", default: "" },
+          { displayName: "Group Size", name: "size", type: "number", default: 10 },
+          { displayName: "Impact (1-5)", name: "impact", type: "number", default: 3 },
+          { displayName: "Influence (1-5)", name: "influence", type: "number", default: 3 },
           { displayName: "Owner", name: "owner", type: "string", default: "" },
+          { displayName: "Role", name: "role", type: "string", default: "" },
         ],
       },
       {
@@ -271,7 +271,7 @@ export class ReadinessCompass implements INodeType {
         displayOptions: { show: { resource: ["toolkit"], operation: ["addFiveWhy"] } },
       },
       {
-        displayName: "Whys (one per line)",
+        displayName: "Whys (One Per Line)",
         name: "fiveWhyLines",
         type: "string",
         typeOptions: { rows: 5 },
@@ -287,10 +287,10 @@ export class ReadinessCompass implements INodeType {
         default: {},
         displayOptions: { show: { resource: ["toolkit"], operation: ["addFiveWhy"] } },
         options: [
-          { displayName: "Root Cause", name: "rootCause", type: "string", default: "" },
-          { displayName: "Owner", name: "owner", type: "string", default: "" },
-          { displayName: "Function", name: "functionName", type: "string", default: "" },
           { displayName: "Country", name: "country", type: "string", default: "" },
+          { displayName: "Function", name: "functionName", type: "string", default: "" },
+          { displayName: "Owner", name: "owner", type: "string", default: "" },
+          { displayName: "Root Cause", name: "rootCause", type: "string", default: "" },
         ],
       },
       {
