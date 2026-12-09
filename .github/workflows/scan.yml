@@ -3,8 +3,8 @@ name: Scan n8n Community Package
 on:
   workflow_dispatch:
   push:
-    paths:
-      - ".github/workflows/scan.yml"
+    branches:
+      - main
 
 jobs:
   scan:
@@ -14,4 +14,4 @@ jobs:
         with:
           node-version: "24"
       - name: Run @n8n/scan-community-package@beta
-        run: npx --yes @n8n/scan-community-package@beta n8n-nodes-readiness-compass
+        run: npx --yes @n8n/scan-community-package@beta n8n-nodes-readiness-compass@1.0.3
